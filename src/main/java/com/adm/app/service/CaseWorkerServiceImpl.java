@@ -31,7 +31,7 @@ public class CaseWorkerServiceImpl implements CaseWorkerService {
 	public ResponseEntity<CaseWResponseDto> saveWorker(CaseWRequestDto requestdto) {
 		log.info("CaseWorker registration started for email: {}", requestdto.getEmail());
 		CaseWorker caseWorker = model.map(requestdto, CaseWorker.class);
-		caseWorker.setAccountstatus(AccountStatus.ACTIVE);
+		caseWorker.setAccountstatus(String.valueOf(AccountStatus.ACTIVE));
 		caseWorker.setPassword(generatePassword());
 		log.info("CaseWorker registered successfully with userId: {} and email: {}");
 		CaseWorker responsedto = crepository.save(caseWorker);
@@ -78,7 +78,7 @@ public class CaseWorkerServiceImpl implements CaseWorkerService {
 	public ResponseEntity<String> editWorker(int id, AccountStatus status) {
 		if (crepository.existsById(id)) {
 			CaseWorker dbCaseWorker = crepository.findById(id).get();
-			dbCaseWorker.setAccountstatus(status);
+			dbCaseWorker.setAccountstatus(String.valueOf(AccountStatus.INACTIVE));
 			crepository.save(dbCaseWorker);
 			log.info("Account status updated succesfully :{}");
 			return new ResponseEntity<String>("Account status updated succesfully", HttpStatus.OK);

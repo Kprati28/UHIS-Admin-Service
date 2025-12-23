@@ -22,7 +22,7 @@ public class PlanRequestDto {
 	private String category;
 
 	@NotNull(message = "Accountstatus is must")
-	private AccountStatus accountstatus;
+	private String accountstatus;
 
 	@NotBlank(message = "Eligibility must be checked before apply")
 	private String eligibility;

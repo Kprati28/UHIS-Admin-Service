@@ -31,7 +31,7 @@ public class Plan {
 	
 	private String category; 
 	
-	private AccountStatus accountstatus;
+	private String accountstatus;
 	
 	private String eligibility;
 	

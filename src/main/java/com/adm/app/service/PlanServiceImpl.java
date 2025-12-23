@@ -66,7 +66,7 @@ public class PlanServiceImpl implements PlanService {
 	public ResponseEntity<String> editplan(AccountStatus status, int id) {
 		if(prepository.existsById(id)) {
 			Plan dbplan = prepository.findById(id).get();
-			dbplan.setAccountstatus(status);
+			dbplan.setAccountstatus(String.valueOf(AccountStatus.INACTIVE));
 			prepository.save(dbplan);
 			log.info("Account status updated succesfully :{}");
 			return new ResponseEntity<String>("Account status updated succesfully", HttpStatus.OK);

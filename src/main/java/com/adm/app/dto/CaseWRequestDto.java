@@ -51,5 +51,5 @@ public class CaseWRequestDto {
 
 	private LocalDate updatedat;
 
-	private AccountStatus accountstatus;
+	private String accountstatus;
 }
