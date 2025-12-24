@@ -9,4 +9,6 @@ import com.adm.app.entity.CaseWorker;
 @Repository
 public interface CaseWorkerRepository extends JpaRepository<CaseWorker, Integer> {
 
+	boolean existsByEmail(String email);
+
 }

@@ -16,6 +16,8 @@ import javax.validation.constraints.Past;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 import com.adm.app.enums.AccountStatus;
 
 import lombok.AllArgsConstructor;
@@ -23,6 +25,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
+@DynamicUpdate
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -36,7 +39,7 @@ public class CaseWorker {
 
 	private String fullName;
 
-	private long mobileNo;
+	private String mobileNo;
 
 	private String email;
 

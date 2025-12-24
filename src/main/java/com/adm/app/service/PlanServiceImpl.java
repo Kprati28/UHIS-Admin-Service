@@ -1,6 +1,7 @@
 package com.adm.app.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
@@ -33,8 +34,9 @@ public class PlanServiceImpl implements PlanService {
 		Plan plan = model.map(requestdto, Plan.class);
 		if (plan != null) {
 			Plan dbplan = prepository.save(plan);
+			PlanResponseDto responseDto = model.map(dbplan,PlanResponseDto.class);
 			log.info("New record created succesfully...!");
-			return new ResponseEntity<PlanResponseDto>(HttpStatus.CREATED);
+			return new ResponseEntity<PlanResponseDto>(responseDto,HttpStatus.CREATED);
 		}
 		throw new PlanAlreadyExistsException("This Plan already exists");
 	}
@@ -43,9 +45,10 @@ public class PlanServiceImpl implements PlanService {
 	public ResponseEntity<PlanResponseDto> getplan(int id) {
 		log.info("Fetching plan details for Id: {}", id);
 		if(prepository.existsById(id)) {
-			Plan responPlan = prepository.findById(id).get();
+			Plan dbplan = prepository.findById(id).get();
+			PlanResponseDto responseDto = model.map(dbplan,PlanResponseDto.class);
 			log.info("Plan data fetched successfully for id: {}", id);
-			return new ResponseEntity<PlanResponseDto>(HttpStatus.OK);
+			return new ResponseEntity<PlanResponseDto>(responseDto,HttpStatus.OK);
 		}
 		log.warn("Data fetch failed: Plan not found");
 		throw new PlanNotFoundException("Plan not found for given ID");
@@ -57,7 +60,8 @@ public class PlanServiceImpl implements PlanService {
 		List<Plan> list = prepository.findAll();
 		if(!list.isEmpty()) {
 			log.info("Total Plans fetched: {}", list.size());
-			return new ResponseEntity<List<PlanResponseDto>>(HttpStatus.OK);
+			List<PlanResponseDto> Plist2 = list.stream().map(p -> model.map(p,PlanResponseDto.class)).collect(Collectors.toList());
+			return new ResponseEntity<List<PlanResponseDto>>(Plist2,HttpStatus.OK);
 		}
 		return new ResponseEntity<List<PlanResponseDto>>(HttpStatus.NO_CONTENT);
 	}
@@ -66,14 +70,13 @@ public class PlanServiceImpl implements PlanService {
 	public ResponseEntity<String> editplan(AccountStatus status, int id) {
 		if(prepository.existsById(id)) {
 			Plan dbplan = prepository.findById(id).get();
-			dbplan.setAccountstatus(String.valueOf(AccountStatus.INACTIVE));
+			dbplan.setAccountstatus(String.valueOf(status));
 			prepository.save(dbplan);
 			log.info("Account status updated succesfully :{}");
 			return new ResponseEntity<String>("Account status updated succesfully", HttpStatus.OK);
 		}
 		log.warn("Edit failed: Plan not found");
 		throw new PlanNotFoundException("Plan not found for given ID");
-
 	}
 	
 	@Override
@@ -89,13 +92,13 @@ public class PlanServiceImpl implements PlanService {
 		throw new PlanNotFoundException("Plan not found for given ID");
 		
 	}
-
+ 
 	@Override
 	public ResponseEntity<String> deletePlan(int id) {
 		log.info("Delete request received for Id: {}", id);
 	    if(prepository.existsById(id)) {
 	    	prepository.deleteById(id);
-	    	return new ResponseEntity<String>("",HttpStatus.OK);
+	    	return new ResponseEntity<String>("Record Deleted Successfully for given Id "+id,HttpStatus.OK);
 	    }
 	    log.warn("Delete failed: Plan not found");
 		throw new PlanNotFoundException("Plan not found for given ID");

@@ -32,14 +32,11 @@ public class CaseWRequestDto {
 
 	@NotNull
 	@Pattern(regexp = "^[6-9]\\d{9}$", message = "Mobile number must be 10 digits and start with 6, 7, 8, or 9")
-	private long mobileNo;
+	private String mobileNo;
 
 	@Email(message = "Invalid email format")
 	@Column(unique = true)
 	private String email;
-
-	@Size(min = 6, message = "Password must be at least 6 characters")
-	private String password;
 
 	@Past(message = "Birthdate must be in past")
 	private LocalDate birthdate;

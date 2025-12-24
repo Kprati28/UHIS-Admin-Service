@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @RestControllerAdvice
 @Slf4j
-public class GlobalException {
+public class GlobalExceptionHandler {
 
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -60,6 +60,11 @@ public class GlobalException {
 		return new ResponseEntity<>(new ApiError("PLAN_ALREADY_EXISTS", e.getMessage()), HttpStatus.CONFLICT);
 	}
 	
+	@ExceptionHandler(ProblemOccuredException.class)
+	public ResponseEntity<ApiError>handleProblemOccuredException(ProblemOccuredException e){
+		log.warn(e.getMessage());
+		return new ResponseEntity<ApiError>(new ApiError("PROBLEM_OCCURED",e.getMessage()),HttpStatus.BAD_REQUEST);
+	}
 
 
 }

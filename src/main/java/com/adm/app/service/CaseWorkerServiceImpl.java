@@ -2,6 +2,8 @@ package com.adm.app.service;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
@@ -12,6 +14,7 @@ import com.adm.app.dto.CaseWRequestDto;
 import com.adm.app.dto.CaseWResponseDto;
 import com.adm.app.entity.CaseWorker;
 import com.adm.app.enums.AccountStatus;
+import com.adm.app.exception.ProblemOccuredException;
 import com.adm.app.exception.UserAlreadyExistsException;
 import com.adm.app.exception.UserNotFoundException;
 import com.adm.app.repository.CaseWorkerRepository;
@@ -30,14 +33,20 @@ public class CaseWorkerServiceImpl implements CaseWorkerService {
 	@Override
 	public ResponseEntity<CaseWResponseDto> saveWorker(CaseWRequestDto requestdto) {
 		log.info("CaseWorker registration started for email: {}", requestdto.getEmail());
-		CaseWorker caseWorker = model.map(requestdto, CaseWorker.class);
-		caseWorker.setAccountstatus(String.valueOf(AccountStatus.ACTIVE));
-		caseWorker.setPassword(generatePassword());
-		log.info("CaseWorker registered successfully with userId: {} and email: {}");
-		CaseWorker responsedto = crepository.save(caseWorker);
-		if (responsedto != null) {
-			log.info("New record created succesfully...!");
-			return new ResponseEntity<CaseWResponseDto>(HttpStatus.CREATED);
+		
+		if(!crepository.existsByEmail(requestdto.getEmail())){
+			CaseWorker caseWorker = model.map(requestdto, CaseWorker.class);
+			caseWorker.setAccountstatus(String.valueOf(AccountStatus.ACTIVE));
+			caseWorker.setPassword(generatePassword());
+			log.info("CaseWorker registered successfully with userId: {} and email: {}");
+			CaseWorker dbcaseWorker = crepository.save(caseWorker);
+			CaseWResponseDto responseDto = model.map(dbcaseWorker, CaseWResponseDto.class);
+			if (responseDto != null) {
+				log.info("New record created succesfully...!");
+				return new ResponseEntity<CaseWResponseDto>(responseDto,HttpStatus.CREATED);
+			}
+			log.error("Problem Occured");
+			throw new ProblemOccuredException("Problem Occured");
 		}
 		log.error("CaseWorker with this Email-Id is aleady exists");
 		throw new UserAlreadyExistsException("CaseWorker with this Email-Id is aleady exists");
@@ -55,8 +64,9 @@ public class CaseWorkerServiceImpl implements CaseWorkerService {
 		log.info("Fetching CaseWorker details for userId: {}", id);
 		if (crepository.existsById(id)) {
 			log.info("CaseWorker data fetched successfully for id: {}", id);
-			CaseWorker caseWorker = crepository.findById(id).get();
-			return new ResponseEntity<CaseWResponseDto>(HttpStatus.OK);
+			CaseWorker dbcaseWorker = crepository.findById(id).get();
+			CaseWResponseDto responseDto = model.map(dbcaseWorker, CaseWResponseDto.class);
+			return new ResponseEntity<CaseWResponseDto>(responseDto,HttpStatus.OK);
 		}
 		log.warn("CaseWorker not found for userId: {}", id);
 		throw new UserNotFoundException("CaseWorker not found for userID");
@@ -65,10 +75,11 @@ public class CaseWorkerServiceImpl implements CaseWorkerService {
 	@Override
 	public ResponseEntity<List<CaseWResponseDto>> getAllWorker() {
 		log.info("Fetching all CaseWorker from database");
-		List<CaseWorker> list = crepository.findAll();
-		if (!list.isEmpty()) {
-			log.info("Total CaseWorker fetched: {}", list.size());
-			return new ResponseEntity<List<CaseWResponseDto>>( HttpStatus.OK);
+		List<CaseWorker> caseWorkerList = crepository.findAll();
+		if (!caseWorkerList.isEmpty()) {
+			log.info("Total CaseWorker fetched: {}", caseWorkerList.size());
+			List<CaseWResponseDto> caseWorkerList2 = caseWorkerList.stream().map(c -> model.map(c,CaseWResponseDto.class)).collect(Collectors.toList());
+			return new ResponseEntity<List<CaseWResponseDto>>(caseWorkerList2,HttpStatus.OK);
 		}
 		return new ResponseEntity<List<CaseWResponseDto>>(HttpStatus.NO_CONTENT);
 
@@ -78,7 +89,7 @@ public class CaseWorkerServiceImpl implements CaseWorkerService {
 	public ResponseEntity<String> editWorker(int id, AccountStatus status) {
 		if (crepository.existsById(id)) {
 			CaseWorker dbCaseWorker = crepository.findById(id).get();
-			dbCaseWorker.setAccountstatus(String.valueOf(AccountStatus.INACTIVE));
+			dbCaseWorker.setAccountstatus(String.valueOf(status));
 			crepository.save(dbCaseWorker);
 			log.info("Account status updated succesfully :{}");
 			return new ResponseEntity<String>("Account status updated succesfully", HttpStatus.OK);
@@ -108,7 +119,7 @@ public class CaseWorkerServiceImpl implements CaseWorkerService {
 		if (crepository.existsById(id)) {
 			crepository.deleteById(id);
 			log.info("User deleted successfully for userId: {}", id);
-			return new ResponseEntity<String>("Record deleted successfully for given ID : + id", HttpStatus.OK);
+			return new ResponseEntity<String>("Record deleted successfully for given ID :" + id, HttpStatus.OK);
 		}
 		log.warn("Delete failed: User not found for given Id: {}", id);
 		throw new UserNotFoundException("CaseWorker not found for given ID");
